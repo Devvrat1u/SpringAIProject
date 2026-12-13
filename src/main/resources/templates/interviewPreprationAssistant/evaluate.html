@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Interview Evaluator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 22px;
+            color: #1e293b;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            background: #fff;
+            color: #334155;
+        }
+
+        select:focus, textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .question-area {
+            min-height: 100px;
+        }
+
+        .answer-area {
+            min-height: 170px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #4f46e5;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+        }
+
+        .error {
+            padding: 14px;
+            background: #fee2e2;
+            color: #b91c1c;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        /* Evaluation section */
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+        }
+
+        .result-header {
+            padding: 22px 28px;
+            background: #eef2ff;
+            border-bottom: 1px solid #e0e7ff;
+        }
+
+        .result-header h2 {
+            color: #312e81;
+            font-size: 20px;
+        }
+
+        .result-body {
+            padding: 28px;
+        }
+
+        .score-section {
+            text-align: center;
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .score-section h3 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 42px;
+            font-weight: 800;
+            color: #4f46e5;
+        }
+
+        .feedback-item {
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .feedback-item h3 {
+            font-size: 15px;
+            margin-bottom: 9px;
+        }
+
+        .feedback-item p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #475569;
+            white-space: pre-wrap;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 25px 14px;
+            }
+
+            .card, .result-body {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <header class="header">
+        <h1>AI Interview Evaluator</h1>
+        <p>
+            Practise technical interviews and get instant
+            feedback on your answers using AI.
+        </p>
+    </header>
+
+    <!-- Input Form -->
+    <section class="card">
+
+        <h2>Submit Your Answer</h2>
+
+        <form action="/interview/evaluate" method="post">
+
+            <div class="form-group">
+                <label for="subject">Select Subject</label>
+
+                <select name="subject" id="subject" required>
+                    <option value="">Choose Subject</option>
+                    <option value="Java"
+                            th:selected="${subject == 'Java'}">Java</option>
+                    <option value="Spring Boot"
+                            th:selected="${subject == 'Spring Boot'}">Spring Boot</option>
+                    <option value="DBMS"
+                            th:selected="${subject == 'DBMS'}">DBMS</option>
+                    <option value="Operating System"
+                            th:selected="${subject == 'Operating System'}">Operating System</option>
+                    <option value="Data Structures and Algorithms"
+                            th:selected="${subject == 'Data Structures and Algorithms'}">DSA</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="question">Interview Question</label>
+
+                <textarea
+                        id="question"
+                        name="question"
+                        class="question-area"
+                        placeholder="Enter your interview question..."
+                        required
+                        th:text="${question}"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="answer">Your Answer</label>
+
+                <textarea
+                        id="answer"
+                        name="answer"
+                        class="answer-area"
+                        placeholder="Write your answer here..."
+                        required
+                        th:text="${answer}"></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Evaluate My Answer →
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Error Message -->
+    <div class="error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <!-- Evaluation Result -->
+    <section class="result-card" th:if="${evaluation}">
+
+        <div class="result-header">
+            <h2>AI Evaluation Result</h2>
+        </div>
+
+        <div class="result-body">
+
+            <!-- Score -->
+            <div class="score-section">
+
+                <h3>Your Interview Score</h3>
+
+                <div class="score">
+                    <span th:text="${evaluation.score}">8</span>/10
+                </div>
+
+            </div>
+
+            <!-- Strengths -->
+            <div class="feedback-item">
+                <h3>✓ Strengths</h3>
+
+                <p th:text="${evaluation.strength}">
+                    Good understanding of the concept.
+                </p>
+            </div>
+
+            <!-- Missing Points -->
+            <div class="feedback-item">
+                <h3>! Missing Points</h3>
+
+                <p th:text="${evaluation.missingPoints}">
+                    Some important concepts are missing.
+                </p>
+            </div>
+
+            <!-- Improvements -->
+            <div class="feedback-item">
+                <h3>↑ Suggestions for Improvement</h3>
+
+                <p th:text="${evaluation.improvements}">
+                    Include practical examples.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+        Powered by Spring Boot & Spring AI
+    </footer>
+
+</div>
+
+</body>
+</html>

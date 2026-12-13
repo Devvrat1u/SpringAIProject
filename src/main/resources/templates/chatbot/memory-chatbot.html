@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot with Memory</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .chat-container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .chat-history {
+            margin: 25px 0;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .user {
+            background: #dbeafe;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .ai {
+            background: #e5e7eb;
+            margin-right: auto;
+        }
+
+        .sender {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .message p {
+            margin-bottom: 0;
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-form input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <h2>AI Chatbot with Memory</h2>
+
+    <!-- Chat History -->
+    <div class="chat-history">
+
+        <div th:if="${messages != null}"
+             th:each="msg : ${messages}"
+             class="message"
+             th:classappend="${msg.sender == 'USER'} ? ' user' : ' ai'">
+
+            <div class="sender" th:text="${msg.sender}"></div>
+
+            <p th:text="${msg.message}"></p>
+
+        </div>
+
+    </div>
+
+    <!-- Message Form -->
+    <form class="chat-form"
+          action="/chat/list"
+          method="post">
+
+        <input type="hidden"
+               name="conversationId"
+               th:value="${conversationId}">
+
+        <input type="text"
+               name="userMessage"
+               placeholder="Ask something..."
+               required
+               autocomplete="off">
+
+        <button type="submit">Send</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

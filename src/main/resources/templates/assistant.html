@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<form action="/user/generate" method="post">
+
+    <label for="role">Select Role</label>
+
+    <select name="role" id="role" required>
+        <option value="">Select a role</option>
+        <option value="English Teacher">English Teacher</option>
+        <option value="Java Teacher">Java Teacher</option>
+        <option value="Swimming Teacher">Swimming Teacher</option>
+    </select>
+
+    <textarea name="question"
+              id="question"
+              placeholder="Ask question"
+              required></textarea>
+
+    <label for="temp">Temperature</label>
+
+    <input type="range"
+           id="temp"
+           name="temp"
+           min="0"
+           max="1"
+           step="0.1"
+           value="0.7"
+           oninput="document.getElementById('tempValue').innerText = this.value">
+
+    <span id="tempValue">0.7</span>
+
+    <button type="submit">Generate</button>
+
+</form>
+
+<p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+<div class="response" th:if="${response}">
+    <h3>AI response</h3>
+    <p th:text="${response}"></p>
+</div>
+</body>
+</html>

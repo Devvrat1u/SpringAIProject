@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Code Reviewer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263247;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #243b65;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #69758a;
+            font-size: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 16px;
+            border: 1px solid #d5dce9;
+            border-radius: 9px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            background: #fafbfe;
+        }
+
+        textarea:focus {
+            border-color: #4267c5;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: #3157b7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #244491;
+        }
+
+        button:disabled {
+            background: #8999bd;
+            cursor: not-allowed;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c62828;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .success-title {
+            color: #243b65;
+            margin-bottom: 20px;
+        }
+
+        .suggestion {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: #f5f7fc;
+            border-left: 4px solid #4267c5;
+            border-radius: 7px;
+            line-height: 1.6;
+        }
+
+        .suggestion-number {
+            background: #3157b7;
+            color: white;
+            min-width: 25px;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+            color: #3157b7;
+        }
+
+        .empty {
+            color: #69758a;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media(max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>AI Code Reviewer</h1>
+        <p>Get intelligent code improvement suggestions powered by Spring AI.</p>
+    </div>
+
+    <!-- Code Input Section -->
+    <div class="card">
+
+        <form action="/reviewCode" method="post" id="reviewForm">
+
+            <label for="code">Paste Your Source Code</label>
+
+            <textarea
+                    id="code"
+                    name="code"
+                    placeholder="// Paste your Java or other programming language code here..."
+                    required
+                    th:text="${code}"></textarea>
+
+            <div class="error"
+                 th:if="${error}"
+                 th:text="${error}">
+            </div>
+
+            <button type="submit" id="reviewButton">
+                Review My Code
+            </button>
+
+            <div class="loading" id="loading">
+                <p>AI is reviewing your code. Please wait...</p>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- AI Suggestions Section -->
+    <div class="card" th:if="${suggestions != null}">
+
+        <h2 class="success-title">
+            AI Review Suggestions
+        </h2>
+
+        <div th:if="${#lists.isEmpty(suggestions)}" class="empty">
+            No improvement suggestions returned.
+        </div>
+
+        <div th:each="suggestion, status : ${suggestions}"
+             class="suggestion">
+
+            <span class="suggestion-number"
+                  th:text="${status.count}">
+            </span>
+
+            <p th:text="${suggestion}"></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const form = document.getElementById("reviewForm");
+
+    form.addEventListener("submit", function(event) {
+
+        const code = document.getElementById("code").value.trim();
+
+        if (!code) {
+            event.preventDefault();
+            alert("Please enter your source code.");
+            return;
+        }
+
+        document.getElementById("reviewButton").disabled = true;
+
+        document.getElementById("reviewButton").textContent =
+            "Reviewing...";
+
+        document.getElementById("loading").style.display = "block";
+
+    });
+
+</script>
+
+</body>
+</html>

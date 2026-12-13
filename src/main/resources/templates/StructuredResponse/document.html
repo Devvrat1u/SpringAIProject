@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Document Analyzer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202938;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #243b65;
+        }
+
+        .header p {
+            color: #687386;
+            font-size: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d8deea;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 22px;
+        }
+
+        select:focus, textarea:focus {
+            border-color: #4267c5;
+        }
+
+        textarea {
+            min-height: 230px;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #3157b7;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #244491;
+        }
+
+        button:disabled {
+            background: #8999bd;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            display: none;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .result-header h2 {
+            color: #243b65;
+        }
+
+        .result-header button {
+            width: auto;
+            padding: 9px 16px;
+            font-size: 13px;
+        }
+
+        pre {
+            background: #172033;
+            color: #b9e8c5;
+            padding: 22px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            overflow-x: auto;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            color: #3157b7;
+            display: none;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c62828;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        @media(max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+
+            .result-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>AI Document Analyzer</h1>
+        <p>Extract meaningful information from your documents using Spring AI.</p>
+    </div>
+
+    <div class="card">
+
+        <form id="documentForm">
+
+            <label for="documentType">Select Document Type</label>
+
+            <select id="documentType" required>
+                <option value="">Choose document type</option>
+                <option value="Resume">Resume</option>
+                <option value="Invoice">Invoice</option>
+                <option value="Identity Document">Identity Document</option>
+                <option value="Contract">Contract</option>
+                <option value="Bank Statement">Bank Statement</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="documentText">Document Content</label>
+
+            <textarea
+                    id="documentText"
+                    placeholder="Paste your document content here..."
+                    required></textarea>
+
+            <div class="error" id="errorMessage"></div>
+
+            <button type="submit" id="analyzeBtn">
+                Analyze Document
+            </button>
+
+            <div class="status" id="loading">
+                <p>AI is analyzing your document. Please wait...</p>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="card result-card" id="resultCard">
+
+        <div class="result-header">
+            <h2>Extracted Information</h2>
+
+            <button type="button" onclick="copyResult()">
+                Copy Result
+            </button>
+        </div>
+
+        <pre id="resultOutput"></pre>
+
+    </div>
+
+</div>
+
+<script>
+
+    const form = document.getElementById("documentForm");
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const documentType =
+            document.getElementById("documentType").value;
+
+        const text =
+            document.getElementById("documentText").value.trim();
+
+        const analyzeBtn =
+            document.getElementById("analyzeBtn");
+
+        const loading =
+            document.getElementById("loading");
+
+        const errorMessage =
+            document.getElementById("errorMessage");
+
+        const resultCard =
+            document.getElementById("resultCard");
+
+        const resultOutput =
+            document.getElementById("resultOutput");
+
+        if (!documentType || !text) {
+            errorMessage.textContent =
+                "Please select a document type and enter document content.";
+
+            errorMessage.style.display = "block";
+            return;
+        }
+
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "Analyzing...";
+        loading.style.display = "block";
+        errorMessage.style.display = "none";
+        resultCard.style.display = "none";
+
+        try {
+
+            const response = await fetch("/api/analyzeUI", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    documentType: documentType,
+                    text: text
+                })
+
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to analyze document. Status: " +
+                    response.status);
+            }
+
+            const result = await response.json();
+
+            resultOutput.textContent =
+                JSON.stringify(result, null, 4);
+
+            resultCard.style.display = "block";
+
+        } catch (error) {
+
+            errorMessage.textContent = error.message;
+            errorMessage.style.display = "block";
+
+        } finally {
+
+            analyzeBtn.disabled = false;
+            analyzeBtn.textContent = "Analyze Document";
+            loading.style.display = "none";
+
+        }
+
+    });
+
+    function copyResult() {
+
+        const result =
+            document.getElementById("resultOutput").textContent;
+
+        navigator.clipboard.writeText(result)
+            .then(() => alert("Result copied successfully!"))
+            .catch(() => alert("Unable to copy result."));
+
+    }
+
+</script>
+
+</body>
+</html>

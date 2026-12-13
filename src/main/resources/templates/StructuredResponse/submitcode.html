@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<div>
+    <h2>Paste your code here</h2>
+    <form th:action="@{/reviewCode}" method="post">
+        <textarea name="code" th:text="${code}" placeholder="Paste your code here."> </textarea>
+        <br>
+        <button type="submit">Review my code</button>
+    </form>
+</div>
+<div th:if="${error}" th:text="${error}"></div>
+
+<div th:if="${suggestions !=null}">
+    <h2>Code Improvments Suggestions</h2>
+    <p>Total Sugesstions
+        <strong th:text="${suggestions.size()}"></strong>
+        <p th:text="${suggestions}"></p>
+    </p>
+</div>
+</body>
+</html>

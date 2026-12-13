@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Test Case Generator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263247;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #243b65;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #69758a;
+            font-size: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5dce9;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 22px;
+            font-family: Arial, sans-serif;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #4267c5;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #3157b7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #244491;
+        }
+
+        button:disabled {
+            background: #8999bd;
+            cursor: not-allowed;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c62828;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .result-title {
+            color: #243b65;
+            margin-bottom: 20px;
+        }
+
+        .test-case {
+            display: flex;
+            gap: 13px;
+            align-items: flex-start;
+            background: #f5f7fc;
+            border-left: 4px solid #4267c5;
+            padding: 16px;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .case-number {
+            background: #3157b7;
+            color: white;
+            min-width: 28px;
+            height: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+            color: #3157b7;
+        }
+
+        .empty {
+            text-align: center;
+            color: #69758a;
+            padding: 20px;
+        }
+
+        @media(max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>AI Test Case Generator</h1>
+        <p>Generate intelligent test cases for your application using Spring AI.</p>
+    </div>
+
+    <!-- Input Form -->
+    <div class="card">
+
+        <form action="/caseTested" method="post" id="testCaseForm">
+
+            <label for="applicationName">Application Name</label>
+
+            <input
+                    type="text"
+                    id="applicationName"
+                    name="applicationName"
+                    placeholder="e.g. Food Delivery Application"
+                    th:value="${applicationName}"
+                    required>
+
+            <label for="featureName">Feature Name</label>
+
+            <input
+                    type="text"
+                    id="featureName"
+                    name="featureName"
+                    placeholder="e.g. User Login"
+                    th:value="${featureName}"
+                    required>
+
+            <label for="featureDescription">Feature Description</label>
+
+            <textarea
+                    id="featureDescription"
+                    name="featureDescription"
+                    placeholder="Describe how this feature works and what users can do..."
+                    th:text="${featureDescription}"
+                    required></textarea>
+
+            <label for="numberOfTestCases">Number of Test Cases</label>
+
+            <input
+                    type="number"
+                    id="numberOfTestCases"
+                    name="numberOfTestCases"
+                    min="1"
+                    max="30"
+                    placeholder="e.g. 10"
+                    th:value="${numberOfTestCases}"
+                    required>
+
+            <div class="error"
+                 th:if="${error != null}"
+                 th:text="${error}">
+            </div>
+
+            <button type="submit" id="generateButton">
+                Generate Test Cases
+            </button>
+
+            <div class="loading" id="loading">
+                <p>AI is generating your test cases. Please wait...</p>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Generated Test Cases -->
+    <div class="card" th:if="${testCases != null}">
+
+        <h2 class="result-title">Generated Test Cases</h2>
+
+        <div th:if="${#lists.isEmpty(testCases)}" class="empty">
+            No test cases were generated.
+        </div>
+
+        <div th:each="testCase, status : ${testCases}"
+             class="test-case">
+
+            <span class="case-number"
+                  th:text="${status.count}">
+            </span>
+
+            <p th:text="${testCase}"></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const form = document.getElementById("testCaseForm");
+
+    form.addEventListener("submit", function(event) {
+
+        const applicationName =
+            document.getElementById("applicationName").value.trim();
+
+        const featureName =
+            document.getElementById("featureName").value.trim();
+
+        const featureDescription =
+            document.getElementById("featureDescription").value.trim();
+
+        const numberOfTestCases =
+            Number(document.getElementById("numberOfTestCases").value);
+
+        if (!applicationName || !featureName ||
+            !featureDescription || !Number.isInteger(numberOfTestCases) ||
+            numberOfTestCases < 1 || numberOfTestCases > 30) {
+
+            event.preventDefault();
+
+            alert("Please enter valid details. Test cases must be between 1 and 30.");
+
+            return;
+        }
+
+        document.getElementById("generateButton").disabled = true;
+
+        document.getElementById("generateButton").textContent =
+            "Generating...";
+
+        document.getElementById("loading").style.display = "block";
+
+    });
+
+</script>
+
+</body>
+</html>

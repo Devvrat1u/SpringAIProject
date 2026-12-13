@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Bug Detective AI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #263b53;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        textarea {
+            min-height: 130px;
+            font-family: monospace;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #263b53;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .report {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f4f6f8;
+            border-radius: 8px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #e8edf2;
+            padding: 15px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🐞 Bug Detective AI</h1>
+    <p>Paste your Java code and let AI find the bug.</p>
+
+    <form action="/bug-detective/analyze" method="post">
+
+        <label>Java Code</label>
+        <textarea name="code" required
+                  th:text="${code}"></textarea>
+
+        <label>Error Message (Optional)</label>
+        <textarea name="errorMessage"
+                  th:text="${errorMessage}"
+                  placeholder="Paste your error message here..."></textarea>
+
+        <label>Experience Level</label>
+        <select name="experienceLevel" required>
+            <option value="Beginner"
+                    th:selected="${experienceLevel == 'Beginner'}">
+                Beginner
+            </option>
+            <option value="Intermediate"
+                    th:selected="${experienceLevel == 'Intermediate'}">
+                Intermediate
+            </option>
+            <option value="Advanced"
+                    th:selected="${experienceLevel == 'Advanced'}">
+                Advanced
+            </option>
+        </select>
+
+        <button type="submit">Analyze My Code</button>
+
+    </form>
+
+    <p th:if="${error != null}"
+       th:text="${error}"
+       style="color: red;">
+    </p>
+
+    <div class="report" th:if="${report != null}">
+
+        <h2>🔍 Bug Detective Report</h2>
+
+        <h3>Error Explanation</h3>
+        <p th:text="${report.errorExplanation}"></p>
+
+        <h3>Root Cause</h3>
+        <p th:text="${report.rootCause}"></p>
+
+        <h3>Suggested Fix</h3>
+        <p th:text="${report.suggestedFix}"></p>
+
+        <h3>Corrected Code</h3>
+        <pre th:text="${report.correctedCode}"></pre>
+
+        <h3>Prevention Tips</h3>
+        <p th:text="${report.preventionTips}"></p>
+
+        <h3>Developer Verdict 😄</h3>
+        <p th:text="${report.developerVerdict}"></p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

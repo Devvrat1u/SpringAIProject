@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<form action="/ai/ask" method="post">
+    <label for="question">Ask Question</label>
+    <textarea id="question" name="question" placeholder="Ask Anything"></textarea>
+    <button type="submit"> Ask Spring AI</button>
+</form>
+<div class="response" th:if="${response}">
+    <h3>AI response</h3>
+    <p th:text="${response}"></p>
+</div>
+</body>
+</html>

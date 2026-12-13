@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recipe Rescue AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Young+Serif&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --tomato: #d8412f;
+            --tomato-dark: #b53223;
+            --basil: #2f5d3a;
+            --basil-soft: #e4efe4;
+            --butter: #f7dd7a;
+            --butter-soft: #fff4c7;
+            --flour: #fffdf8;
+            --pan: #2b2622;
+            --muted: #6b625a;
+            --line: #e7dfd2;
+            --display: "Young Serif", Georgia, "Times New Roman", serif;
+            --body: "DM Sans", "Segoe UI", Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            margin: 0;
+            overflow-wrap: anywhere;
+            padding: 40px 16px 64px;
+            font-family: var(--body);
+            color: var(--pan);
+            line-height: 1.55;
+            background-color: #fff;
+            /* gingham tablecloth */
+            background-image:
+                    linear-gradient(90deg, rgba(216, 65, 47, .28) 50%, transparent 50%),
+                    linear-gradient(rgba(216, 65, 47, .28) 50%, transparent 50%);
+            background-size: 56px 56px;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding-right: 8px;
+            padding-bottom: 8px;
+        }
+
+        /* ---------- Header + search card ---------- */
+        .menu-card {
+            background: var(--flour);
+            border: 2px solid var(--pan);
+            border-radius: 18px;
+            padding: 36px 36px 32px;
+            box-shadow: 8px 8px 0 var(--pan);
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            font-family: var(--display);
+            font-weight: 400;
+            font-size: clamp(2rem, 5vw, 2.9rem);
+            line-height: 1.1;
+            color: var(--tomato);
+        }
+
+        .tagline {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 1.05rem;
+            max-width: 52ch;
+        }
+
+        label {
+            display: block;
+            margin-top: 24px;
+            font-weight: 700;
+            font-size: .98rem;
+        }
+
+        .hint {
+            display: block;
+            font-weight: 400;
+            font-size: .88rem;
+            color: var(--muted);
+        }
+
+        textarea, input[type="number"] {
+            width: 100%;
+            margin-top: 8px;
+            padding: 13px 14px;
+            font: inherit;
+            color: var(--pan);
+            background: #fff;
+            border: 2px solid var(--line);
+            border-radius: 10px;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        textarea { min-height: 110px; resize: vertical; }
+
+        textarea:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--basil);
+            box-shadow: 0 0 0 4px var(--basil-soft);
+        }
+
+        .time-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .time-row input[type="number"] {
+            width: 130px;
+            margin-top: 0;
+        }
+
+        .chip {
+            margin: 0;
+            padding: 8px 14px;
+            font: inherit;
+            font-size: .9rem;
+            font-weight: 500;
+            color: var(--basil);
+            background: var(--basil-soft);
+            border: 2px solid transparent;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: border-color .15s, background .15s;
+        }
+
+        .chip:hover { border-color: var(--basil); }
+
+        .chip:focus-visible,
+        .cta:focus-visible {
+            outline: 3px solid var(--butter);
+            outline-offset: 2px;
+        }
+
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 28px;
+            padding: 14px 28px;
+            font: inherit;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+            background: var(--tomato);
+            border: 2px solid var(--pan);
+            border-radius: 12px;
+            box-shadow: 4px 4px 0 var(--pan);
+            cursor: pointer;
+            transition: transform .12s, box-shadow .12s, background .15s;
+        }
+
+        .cta:hover { background: var(--tomato-dark); }
+
+        .cta:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0 var(--pan);
+        }
+
+        .cta[disabled] {
+            cursor: progress;
+            background: var(--muted);
+        }
+
+        .cta .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 255, 255, .4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+
+        .cta[disabled] .spinner { display: inline-block; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ---------- Results ---------- */
+        .results-title {
+            margin: 48px 0 4px;
+            padding: 10px 18px;
+            display: inline-block;
+            font-family: var(--display);
+            font-weight: 400;
+            font-size: 1.4rem;
+            color: var(--pan);
+            background: var(--butter);
+            border: 2px solid var(--pan);
+            border-radius: 10px;
+        }
+
+        .recipe {
+            margin-top: 28px;
+            background: var(--flour);
+            border: 2px solid var(--pan);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 8px 8px 0 var(--pan);
+        }
+
+        .recipe-head {
+            padding: 26px 32px 22px;
+            background: var(--basil);
+            color: #fff;
+        }
+
+        .recipe-head h2 {
+            margin: 0 0 8px;
+            font-family: var(--display);
+            font-weight: 400;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            line-height: 1.15;
+        }
+
+        .recipe-head p {
+            margin: 0;
+            max-width: 62ch;
+            color: rgba(255, 255, 255, .88);
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 16px 32px;
+            background: var(--butter-soft);
+            border-bottom: 2px dashed var(--line);
+        }
+
+        .meta-item {
+            padding: 6px 14px;
+            font-size: .92rem;
+            background: #fff;
+            border: 2px solid var(--pan);
+            border-radius: 999px;
+        }
+
+        .meta-item b { margin-right: 4px; }
+
+        .diff-easy   { background: #d9f0d9; }
+        .diff-medium { background: #fff0b8; }
+        .diff-hard   { background: #ffd6cf; }
+
+        .recipe-body {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+            gap: 32px;
+            padding: 28px 32px 8px;
+        }
+
+        .recipe h3 {
+            margin: 0 0 12px;
+            font-family: var(--display);
+            font-weight: 400;
+            font-size: 1.2rem;
+            color: var(--basil);
+        }
+
+        .recipe ul, .recipe ol { margin: 0; padding: 0; }
+
+        .ingredients { list-style: none; }
+
+        .ingredients li {
+            position: relative;
+            margin-bottom: 8px;
+            padding: 0 0 8px 28px;
+            border-bottom: 1px dotted var(--line);
+        }
+
+        .ingredients li::before {
+            content: "";
+            position: absolute;
+            left: 2px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--basil);
+            border-radius: 50%;
+        }
+
+        .steps { list-style: none; counter-reset: step; }
+
+        .steps li {
+            position: relative;
+            margin-bottom: 14px;
+            padding-left: 44px;
+            counter-increment: step;
+        }
+
+        .steps li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: -1px;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: .9rem;
+            color: #fff;
+            background: var(--tomato);
+            border-radius: 50%;
+        }
+
+        .shopping {
+            margin: 12px 32px 32px;
+            padding: 18px 22px;
+            background: var(--butter-soft);
+            border: 2px dashed var(--pan);
+            border-radius: 12px;
+        }
+
+        .shopping h3 { color: var(--pan); }
+
+        .shopping ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .shopping li {
+            padding: 5px 12px;
+            font-size: .92rem;
+            background: #fff;
+            border: 1.5px solid var(--pan);
+            border-radius: 999px;
+        }
+
+        .empty {
+            margin-top: 40px;
+            padding: 28px;
+            text-align: center;
+            background: var(--flour);
+            border: 2px dashed var(--pan);
+            border-radius: 16px;
+            color: var(--muted);
+        }
+
+        .empty strong {
+            display: block;
+            margin-bottom: 4px;
+            font-family: var(--display);
+            font-weight: 400;
+            font-size: 1.25rem;
+            color: var(--pan);
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 20px 12px 48px; }
+            .menu-card { padding: 26px 20px 24px; box-shadow: 5px 5px 0 var(--pan); }
+            .recipe { box-shadow: 5px 5px 0 var(--pan); }
+            .recipe-head, .meta { padding-left: 20px; padding-right: 20px; }
+            .recipe-body { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px 20px 4px; }
+            .shopping { margin: 8px 20px 24px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation-duration: 2s !important; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="menu-card">
+        <h1>🍳 Recipe Rescue AI</h1>
+        <p class="tagline">Tell us what's in your kitchen and how long you have. We'll suggest dishes you can cook right now.</p>
+
+        <form id="rescue-form" action="/recipe-rescue/suggest" method="post">
+
+            <label for="ingredients">
+                What ingredients do you have?
+                <span class="hint">Separate them with commas.</span>
+            </label>
+            <textarea id="ingredients"
+                      name="ingredients"
+                      required
+                      th:text="${ingredients}"
+                      placeholder="Example: Potato, onion, tomato, rice"></textarea>
+
+            <label for="availableTime">How much time do you have?</label>
+            <div class="time-row">
+                <input id="availableTime"
+                       type="number"
+                       name="availableTime"
+                       min="1"
+                       required
+                       th:value="${availableTime}">
+                <span>minutes</span>
+                <button type="button" class="chip" data-minutes="15">15 min</button>
+                <button type="button" class="chip" data-minutes="30">30 min</button>
+                <button type="button" class="chip" data-minutes="45">45 min</button>
+                <button type="button" class="chip" data-minutes="60">1 hour</button>
+            </div>
+
+            <button type="submit" class="cta" id="submit-btn">
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="cta-label">Find Recipes</span>
+            </button>
+
+        </form>
+    </div>
+
+    <div th:if="${recipes != null}">
+
+        <div th:if="${#lists.isEmpty(recipes)}" class="empty">
+            <strong>No recipes found</strong>
+            Try adding more ingredients or a longer cooking time.
+        </div>
+
+        <h2 class="results-title" th:unless="${#lists.isEmpty(recipes)}">Here's what you can cook</h2>
+
+        <div class="recipe" th:each="recipe : ${recipes}">
+
+            <div class="recipe-head">
+                <h2 th:text="${recipe.recipeName}"></h2>
+                <p th:text="${recipe.description}"></p>
+            </div>
+
+            <div class="meta">
+                <span class="meta-item">
+                    ⏱️ <b>Preparation Time:</b><span th:text="${recipe.preparationTime}"></span> minutes
+                </span>
+                <span class="meta-item"
+                      th:classappend="${recipe.difficulty != null} ? ${'diff-' + #strings.toLowerCase(recipe.difficulty)}">
+                    👨‍🍳 <b>Difficulty:</b><span th:text="${recipe.difficulty}"></span>
+                </span>
+            </div>
+
+            <div class="recipe-body">
+                <div>
+                    <h3>Ingredients</h3>
+                    <ul class="ingredients">
+                        <li th:each="item : ${recipe.ingredients}"
+                            th:text="${item}"></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3>Cooking Instructions</h3>
+                    <ol class="steps">
+                        <li th:each="step : ${recipe.instructions}"
+                            th:text="${step}"></li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="shopping"
+                 th:if="${recipe.additionalIngredients != null and !#lists.isEmpty(recipe.additionalIngredients)}">
+                <h3>🛒 Additional Ingredients</h3>
+                <ul>
+                    <li th:each="item : ${recipe.additionalIngredients}"
+                        th:text="${item}"></li>
+                </ul>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // Quick-pick time buttons
+    document.querySelectorAll('.chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            document.getElementById('availableTime').value = chip.dataset.minutes;
+        });
+    });
+
+    // Show a loading state while the AI is working
+    document.getElementById('rescue-form').addEventListener('submit', function () {
+        var btn = document.getElementById('submit-btn');
+        btn.disabled = true;
+        btn.querySelector('.cta-label').textContent = 'Cooking up ideas…';
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<form action="/course-assistant/ask" method="post">
+    <textarea name="question"
+              placeholder="Ask something"
+              th:text="${question}"
+              required >
+    </textarea>
+
+    <div class="ask-area">
+        <button class="ask-area"
+        type="submit">
+            Ask AI ✨
+        </button>
+    </div>
+    <div class="response" th:if="${response}">
+        <h3>AI response</h3>
+        <p th:text="${response}"></p>
+    </div>
+</form>
+</body>
+</html>
