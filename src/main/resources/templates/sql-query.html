@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI SQL Generator</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>AI SQL Generator</h1>
+        <p>Convert natural language into SQL queries using AI</p>
+    </header>
+
+    <main class="card">
+
+        <form id="sqlForm">
+
+            <label for="question">Enter Your Query</label>
+
+            <textarea
+                    id="question"
+                    placeholder="Example: Find all employees whose salary is greater than 50000..."
+                    required></textarea>
+
+            <button type="submit" id="generateBtn">
+                Generate SQL
+            </button>
+
+        </form>
+
+        <div id="loading" class="loading hidden">
+            Generating SQL, please wait...
+        </div>
+
+        <div id="result" class="result hidden">
+
+            <h2>Generated SQL Query</h2>
+
+            <pre><code id="sqlQuery"></code></pre>
+
+            <button type="button" id="copyBtn" class="copy-btn">
+                Copy SQL
+            </button>
+
+            <h3>Explanation</h3>
+
+            <p id="explanation"></p>
+
+        </div>
+
+        <div id="error" class="error hidden"></div>
+
+    </main>
+
+    <footer>
+        Built with Spring Boot + Spring AI + Gemini
+    </footer>
+
+</div>
+
+<script>
+    const form = document.getElementById("sqlForm");
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const question = document.getElementById("question").value;
+
+        const result = document.getElementById("result");
+        const loading = document.getElementById("loading");
+        const error = document.getElementById("error");
+        const button = document.getElementById("generateBtn");
+
+        result.classList.add("hidden");
+        error.classList.add("hidden");
+        loading.classList.remove("hidden");
+        button.disabled = true;
+
+        try {
+
+            const response = await fetch("/api/sql/generate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    question: question
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to generate SQL");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("sqlQuery").textContent =
+                data.sqlQuery;
+
+            document.getElementById("explanation").textContent =
+                data.explanation;
+
+            result.classList.remove("hidden");
+
+        } catch (err) {
+
+            error.textContent = err.message;
+            error.classList.remove("hidden");
+
+        } finally {
+
+            loading.classList.add("hidden");
+            button.disabled = false;
+
+        }
+
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async function() {
+
+        const query = document.getElementById("sqlQuery").textContent;
+
+        await navigator.clipboard.writeText(query);
+
+        this.textContent = "Copied!";
+
+    });
+</script>
+
+</body>
+</html>
