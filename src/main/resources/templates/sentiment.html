@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Feedback Sentiment Analyzer</title>
+    <style>
+        :root {
+            --bg: #ffd84d;
+            --ink: #111;
+            --paper: #fff;
+            --positive: #7be0a5;
+            --negative: #ff7a70;
+            --neutral: #a9c4ff;
+            --result: var(--paper);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "Trebuchet MS", system-ui, sans-serif;
+        }
+        main { width: 100%; max-width: 580px; }
+        h1 {
+            font-family: Impact, "Arial Black", sans-serif;
+            font-weight: 900;
+            font-size: clamp(2.4rem, 9vw, 3.8rem);
+            line-height: .95;
+            margin: 0 0 12px;
+            text-transform: uppercase;
+        }
+        .sub { margin: 0 0 24px; font-weight: 600; }
+        .box {
+            background: var(--paper);
+            border: 3px solid var(--ink);
+            box-shadow: 8px 8px 0 var(--ink);
+            padding: 18px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            padding: 12px;
+            font: inherit;
+            color: var(--ink);
+            background: #fffbe8;
+            border: 3px solid var(--ink);
+        }
+        textarea:focus, button:focus-visible { outline: 4px solid #3b5bff; outline-offset: 2px; }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+        .chip {
+            font: inherit;
+            font-weight: 700;
+            padding: 6px 12px;
+            color: var(--ink);
+            background: var(--paper);
+            border: 3px solid var(--ink);
+            cursor: pointer;
+        }
+        .chip:hover { background: var(--neutral); }
+        #go {
+            margin-left: auto;
+            font: inherit;
+            font-weight: 900;
+            font-size: 1.05rem;
+            padding: 10px 24px;
+            color: var(--paper);
+            background: var(--ink);
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 #3b5bff;
+            cursor: pointer;
+        }
+        #go:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: none; }
+        #go:disabled { opacity: .6; cursor: wait; }
+        #result {
+            display: none;
+            margin-top: 28px;
+            background: var(--result);
+            gap: 16px;
+            align-items: center;
+        }
+        #result.show { display: flex; }
+        #result.POSITIVE { --result: var(--positive); }
+        #result.NEGATIVE { --result: var(--negative); }
+        #result.NEUTRAL  { --result: var(--neutral); }
+        #face { font-size: 3.4rem; line-height: 1; }
+        #mood { font-family: Impact, "Arial Black", sans-serif; font-size: 1.9rem; text-transform: uppercase; margin: 0 0 4px; }
+        #why { margin: 0; line-height: 1.45; font-weight: 600; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Is this feedback happy or angry?</h1>
+    <p class="sub">Paste a review or comment. Get its sentiment in one click.</p>
+
+    <div class="box">
+        <textarea id="text" placeholder="e.g. The delivery was late and the packaging was damaged."></textarea>
+        <div class="row">
+            <button class="chip" data-t="Great service, the team was quick and friendly!">Try positive</button>
+            <button class="chip" data-t="The app keeps crashing and support never replied.">Try negative</button>
+            <button id="go">Analyze</button>
+        </div>
+    </div>
+
+    <div id="result" class="box" aria-live="polite">
+        <div id="face"></div>
+        <div>
+            <p id="mood"></p>
+            <p id="why"></p>
+        </div>
+    </div>
+</main>
+
+<script>
+    const text = document.getElementById('text');
+    const go = document.getElementById('go');
+    const result = document.getElementById('result');
+    const face = document.getElementById('face');
+    const mood = document.getElementById('mood');
+    const why = document.getElementById('why');
+    const faces = { POSITIVE: '😊', NEGATIVE: '😠', NEUTRAL: '😐' };
+
+    document.querySelectorAll('.chip').forEach(c =>
+        c.onclick = () => { text.value = c.dataset.t; text.focus(); });
+
+    function show(cls, icon, title, body) {
+        result.className = 'box show ' + cls;
+        face.textContent = icon;
+        mood.textContent = title;
+        why.textContent = body;
+    }
+
+    go.onclick = async () => {
+        const feedback = text.value.trim();
+        if (!feedback) return show('', '✍️', 'Nothing to analyze', 'Type or paste some feedback first.');
+
+        go.disabled = true;
+        go.textContent = 'Analyzing…';
+        try {
+            const res = await fetch('/api/sentiment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ feedback })
+            });
+            if (!res.ok) throw new Error('Server returned ' + res.status);
+            const data = await res.json();
+            const s = data.sentiment.toUpperCase();
+            show(s, faces[s] || '🤔', s, data.explanation);
+        } catch (e) {
+            show('NEGATIVE', '⚠️', 'Request failed', e.message + '. Check that the Spring Boot app is running.');
+        } finally {
+            go.disabled = false;
+            go.textContent = 'Analyze';
+        }
+    };
+</script>
+</body>
+</html>
