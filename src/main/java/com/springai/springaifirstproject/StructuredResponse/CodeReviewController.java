@@ -18,7 +18,7 @@ public class CodeReviewController {
 
     @GetMapping("/codeReview")
     public String getCodeReview(){
-        return "StructuredResponse/submitcode";
+        return "StructuredResponse/code";
     }
 
     @PostMapping("/reviewCode")
@@ -27,7 +27,7 @@ public class CodeReviewController {
 
         if(code == null || code.isBlank()){
             model.addAttribute("error","Please enter valid java code review");
-            return "StructuredResponse/submitcode";
+            return "StructuredResponse/code";
         }
 
         try {
@@ -37,6 +37,6 @@ public class CodeReviewController {
             e.printStackTrace();
             model.addAttribute("error","Unable to review your code");
         }
-        return "StructuredResponse/submitcode";
+        return "StructuredResponse/code";
     }
 }
