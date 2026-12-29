@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor with Memory</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            padding: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2563eb;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .ask-btn {
+            background: #2563eb;
+            color: white;
+            flex: 1;
+        }
+
+        .ask-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .clear-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .response {
+            margin: 0 25px 25px;
+            padding: 20px;
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .response h3 {
+            color: #2563eb;
+            margin-bottom: 12px;
+        }
+
+        .response p {
+            color: #333;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .loading {
+            color: #2563eb;
+            display: none;
+            margin-bottom: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: #777;
+            font-size: 13px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🤖 AI Tutor</h1>
+        <p>Your personal Spring AI tutor with conversation memory</p>
+    </div>
+
+    <div class="form-section">
+
+        <form id="tutorForm">
+
+            <label for="conversationId">Conversation ID</label>
+            <input type="text"
+                   id="conversationId"
+                   name="conversationId"
+                   value="devvrat-chat-1"
+                   required>
+
+            <label for="topic">Learning Topic</label>
+            <select id="topic" name="topic">
+                <option value="Spring Boot">Spring Boot</option>
+                <option value="Java">Java</option>
+                <option value="Spring AI">Spring AI</option>
+                <option value="DSA">Data Structures & Algorithms</option>
+                <option value="SQL">SQL & Database</option>
+                <option value="OOPs">Object Oriented Programming</option>
+                <option value="HTML CSS JavaScript">Web Development</option>
+            </select>
+
+            <label for="question">Ask Your Question</label>
+            <textarea id="question"
+                      name="question"
+                      placeholder="Example: What is dependency injection in Spring Boot?"
+                      required></textarea>
+
+            <div class="loading" id="loading">
+                AI Tutor is thinking...
+            </div>
+
+            <div class="buttons">
+                <button type="submit" class="ask-btn">
+                    Ask Tutor
+                </button>
+
+                <button type="button"
+                        class="clear-btn"
+                        onclick="clearConversation()">
+                    Clear Memory
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="response" id="responseBox">
+        <h3>AI Tutor Response</h3>
+        <p id="answer"></p>
+    </div>
+
+    <div class="footer">
+        Powered by Spring Boot & Spring AI | Chat Memory Enabled
+    </div>
+
+</div>
+
+<script>
+
+    const tutorForm = document.getElementById("tutorForm");
+    const loading = document.getElementById("loading");
+    const responseBox = document.getElementById("responseBox");
+    const answer = document.getElementById("answer");
+
+    tutorForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const conversationId =
+            document.getElementById("conversationId").value;
+
+        const topic =
+            document.getElementById("topic").value;
+
+        const question =
+            document.getElementById("question").value;
+
+        loading.style.display = "block";
+        responseBox.style.display = "none";
+
+        try {
+
+            const params = new URLSearchParams();
+
+            params.append("conversationId", conversationId);
+            params.append("topic", topic);
+            params.append("question", question);
+
+            const response = await fetch("/api/tutor", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: params
+            });
+
+            if (!response.ok) {
+                throw new Error("Something went wrong!");
+            }
+
+            const result = await response.text();
+
+            answer.textContent = result;
+            responseBox.style.display = "block";
+
+            document.getElementById("question").value = "";
+
+        } catch (error) {
+
+            answer.textContent = "Error: " + error.message;
+            responseBox.style.display = "block";
+
+        } finally {
+
+            loading.style.display = "none";
+
+        }
+
+    });
+
+    async function clearConversation() {
+
+        const conversationId =
+            document.getElementById("conversationId").value;
+
+        if (!conversationId) {
+            alert("Please enter Conversation ID");
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                "/api/tutor/" + encodeURIComponent(conversationId),
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to clear conversation");
+            }
+
+            const result = await response.text();
+
+            answer.textContent = result;
+            responseBox.style.display = "block";
+
+        } catch (error) {
+
+            answer.textContent = "Error: " + error.message;
+            responseBox.style.display = "block";
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
